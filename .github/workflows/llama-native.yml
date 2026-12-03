@@ -1,0 +1,47 @@
+name: Native llama.cpp ARM64
+
+run-name: llama-${{ inputs.request_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-llama-arm64
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - name: Compile native binaries
+        shell: bash
+        env:
+          RECIPE_B64: RlJPTSBhbHBpbmU6My4yNC40QHNoYTI1NjpmNTlhYmU2NTZiNjkyZDkwMWUxODRiZTM0NDVlMDg0Nzg2NjAyMTA4NTk5ZDJhNTFkMjI5YzBmNWE0OGM3MWJmIEFTIGJ1aWxkZXIKCkFSRyBMTEFNQV9DUFBfVEFHPXYwLjguMApBUkcgU01PTE1BWFhJTkdfUkVGPTA5NDU1ZTUwMDQxMDA4YzgxNmQ3MDQxNTY0ZmU3ZWFjZjk3MGY5ZTYKClJVTiBhcGsgYWRkIC0tbm8tY2FjaGUgICAgIGJ1aWxkLWJhc2UgY21ha2UgZ2l0IGxpbnV4LWhlYWRlcnMgICAgIGN1cmwtZGV2IG9wZW5zc2wtZGV2IGNhLWNlcnRpZmljYXRlcwoKUlVOIGdpdCBjbG9uZSAtLWRlcHRoIDEgLS1icmFuY2ggIiR7TExBTUFfQ1BQX1RBR30iICAgICBodHRwczovL2dpdGh1Yi5jb20vZ2dtbC1vcmcvbGxhbWEuY3BwIC9zcmMvbGxhbWEuY3BwICAgICAmJiB0ZXN0ICIkKGdpdCAtQyAvc3JjL2xsYW1hLmNwcCByZXYtcGFyc2UgSEVBRCkiID0gIjg2NDI1NDFiMjU1YmZiNWRjMzljZDM1MWExNzhiZTA5MDEzYTU1ZDYiICAgICAmJiBnaXQgaW5pdCAtcSAvc3JjL3Ntb2xtYXh4aW5nICAgICAmJiBnaXQgLUMgL3NyYy9zbW9sbWF4eGluZyBmZXRjaCAtLWRlcHRoIDEgICAgICAgIGh0dHBzOi8vZ2l0aHViLmNvbS9oeXBlcmlvbmFpZGV2L3Ntb2xtYXh4aW5nLmdpdCAiJHtTTU9MTUFYWElOR19SRUZ9IiAgICAgJiYgZ2l0IC1DIC9zcmMvc21vbG1heHhpbmcgY2hlY2tvdXQgLS1kZXRhY2ggRkVUQ0hfSEVBRCAgICAgJiYgdGVzdCAiJChnaXQgLUMgL3NyYy9zbW9sbWF4eGluZyByZXYtcGFyc2UgSEVBRCkiID0gIiR7U01PTE1BWFhJTkdfUkVGfSIgICAgICYmIGdpdCAtQyAvc3JjL2xsYW1hLmNwcCBhcHBseSAtLWNoZWNrICAgICAgICAvc3JjL3Ntb2xtYXh4aW5nL3BhdGNoZXMvbGxhbWEuY3BwLXYwLjguMC10dmJveC5wYXRjaCAgICAgJiYgZ2l0IC1DIC9zcmMvbGxhbWEuY3BwIGFwcGx5ICAgICAgICAvc3JjL3Ntb2xtYXh4aW5nL3BhdGNoZXMvbGxhbWEuY3BwLXYwLjguMC10dmJveC5wYXRjaCAgICAgJiYgc2VkIC1pICcxaSNpbmNsdWRlIDxhbGdvcml0aG0+JyAvc3JjL2xsYW1hLmNwcC9zcmMvbGxhbWEtZ3JhcGguY3BwCgpSVU4gY21ha2UgLVMgL3NyYy9sbGFtYS5jcHAgLUIgL3NyYy9sbGFtYS5jcHAvYnVpbGQgICAgIC1EQ01BS0VfQlVJTERfVFlQRT1SZWxlYXNlICAgICAtREJVSUxEX1NIQVJFRF9MSUJTPU9GRiAgICAgLURHR01MX05BVElWRT1PRkYgICAgIC1ETExBTUFfQlVJTERfVUk9T0ZGICAgICAtRExMQU1BX1VTRV9QUkVCVUlMVF9VST1PRkYKClJVTiBjbWFrZSAtLWJ1aWxkIC9zcmMvbGxhbWEuY3BwL2J1aWxkICAgICAtLXRhcmdldCBsbGFtYS1zZXJ2ZXIgbGxhbWEtY2xpICAgICAtaiAiJChucHJvYykiCgpSVU4gbWtkaXIgLXAgL291dHB1dCAgICAgJiYgaW5zdGFsbCAtbSA3NTUgL3NyYy9sbGFtYS5jcHAvYnVpbGQvYmluL2xsYW1hLXNlcnZlciAvb3V0cHV0LyAgICAgJiYgaW5zdGFsbCAtbSA3NTUgL3NyYy9sbGFtYS5jcHAvYnVpbGQvYmluL2xsYW1hLWNsaSAvb3V0cHV0LyAgICAgJiYgL291dHB1dC9sbGFtYS1zZXJ2ZXIgLS12ZXJzaW9uICAgICAmJiAvb3V0cHV0L2xsYW1hLWNsaSAtLXZlcnNpb24gICAgICYmIGNkIC9vdXRwdXQgICAgICYmIHNoYTI1NnN1bSBsbGFtYS1zZXJ2ZXIgbGxhbWEtY2xpID4gU0hBMjU2U1VNUwoKRlJPTSBzY3JhdGNoIEFTIGFydGlmYWN0cwpDT1BZIC0tZnJvbT1idWlsZGVyIC9vdXRwdXQvIC8K
+          RECIPE_SHA256: ae6a011fc702a05d37dd7c60a1d92b966df49fc4bbdb43649e1922d98c50f40f
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          mkdir -p build-context output
+          printf '%s' "$RECIPE_B64" | base64 -d > build-context/Dockerfile
+          printf '%s  %s\n' "$RECIPE_SHA256" build-context/Dockerfile | sha256sum -c -
+          docker buildx build             --platform linux/arm64             --target artifacts             --output type=local,dest=output             --file build-context/Dockerfile             build-context
+          cd output
+          sha256sum -c SHA256SUMS
+          test -x llama-server
+          test -x llama-cli
+      - name: Upload compiled binaries
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: llama-${{ inputs.request_id }}
+          path: output/
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 1
