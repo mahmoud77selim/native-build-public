@@ -31,7 +31,13 @@ jobs:
             -v "$PWD/output:/output" \
             alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf sh -ec '
               apk add --no-cache build-base
-              printf "#include <stdio.h>\\nint main(void){puts(\\"NATIVE_ARM64_OK\\");return 0;}\\n" > /tmp/check.c
+              cat > /tmp/check.c <<EOF
+              #include <stdio.h>
+              int main(void) {
+                  puts("NATIVE_ARM64_OK");
+                  return 0;
+              }
+              EOF
               cc -O2 /tmp/check.c -o /output/native-check
               /output/native-check
               chmod 755 /output/native-check
