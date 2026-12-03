@@ -1,0 +1,64 @@
+
+name: Public native component build
+
+run-name: native-57716c93e1a029d58799fd798ee2e627
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-node-runtime-arm64
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+
+    steps:
+      - name: Prepare public build context
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p context output
+          printf '%s' 'IyBzeW50YXg9ZG9ja2VyL2RvY2tlcmZpbGU6MQpBUkcgQkFTRV9JTUFHRT1hbHBpbmU6My4yNC40QHNoYTI1NjpmNTlhYmU2NTZiNjkyZDkwMWUxODRiZTM0NDVlMDg0Nzg2NjAyMTA4NTk5ZDJhNTFkMjI5YzBmNWE0OGM3MWJmCkZST00gJHtCQVNFX0lNQUdFfSBBUyBidWlsZGVyCgpBUkcgTk9ERV9WRVJTSU9OPTI2LjEzLjEKQVJHIE5QTV9WRVJTSU9OPTEyLjIuMwoKUlVOIGFwayBhZGQgLS1uby1jYWNoZSBcCiAgICBidWlsZC1iYXNlIGxpbnV4LWhlYWRlcnMgcHl0aG9uMyBwZXJsIFwKICAgIGJhc2ggY3VybCBjYS1jZXJ0aWZpY2F0ZXMgeHogcGtnY29uZgoKV09SS0RJUiAvc3JjCgpSVU4gc2V0IC1ldXg7IFwKICAgIGN1cmwgLS1mYWlsIC0tc2lsZW50IC0tc2hvdy1lcnJvciAtLWxvY2F0aW9uIFwKICAgICAgImh0dHBzOi8vbm9kZWpzLm9yZy9kaXN0L3Yke05PREVfVkVSU0lPTn0vU0hBU1VNUzI1Ni50eHQiIFwKICAgICAgLW8gU0hBU1VNUzI1Ni50eHQ7IFwKICAgIGN1cmwgLS1mYWlsIC0tc2lsZW50IC0tc2hvdy1lcnJvciAtLWxvY2F0aW9uIFwKICAgICAgImh0dHBzOi8vbm9kZWpzLm9yZy9kaXN0L3Yke05PREVfVkVSU0lPTn0vbm9kZS12JHtOT0RFX1ZFUlNJT059LnRhci54eiIgXAogICAgICAtbyAibm9kZS12JHtOT0RFX1ZFUlNJT059LnRhci54eiI7IFwKICAgIGdyZXAgIiAgbm9kZS12JHtOT0RFX1ZFUlNJT059LnRhci54eiQiIFNIQVNVTVMyNTYudHh0IFwKICAgICAgPiBzb3VyY2Uuc2hhMjU2OyBcCiAgICBzaGEyNTZzdW0gLWMgc291cmNlLnNoYTI1NjsgXAogICAgdGFyIC14ZiAibm9kZS12JHtOT0RFX1ZFUlNJT059LnRhci54eiIgXAogICAgICAtLXN0cmlwLWNvbXBvbmVudHM9MTsgXAogICAgcm0gIm5vZGUtdiR7Tk9ERV9WRVJTSU9OfS50YXIueHoiCgpSVU4gLi9jb25maWd1cmUgLS1wcmVmaXg9L29wdC9ub2RlCgpSVU4gbWFrZSAtaiIkKG5wcm9jKSIgJiYgbWFrZSBpbnN0YWxsCgpSVU4gL29wdC9ub2RlL2Jpbi9ub2RlIC0tdmVyc2lvbiAmJiBcCiAgICBQQVRIPSIvb3B0L25vZGUvYmluOiRQQVRIIiBcCiAgICAvb3B0L25vZGUvYmluL25wbSBpbnN0YWxsIC0tZ2xvYmFsICJucG1AJHtOUE1fVkVSU0lPTn0iICYmIFwKICAgIFBBVEg9Ii9vcHQvbm9kZS9iaW46JFBBVEgiIFwKICAgIC9vcHQvbm9kZS9iaW4vbnBtIGNhY2hlIGNsZWFuIC0tZm9yY2UKCkZST00gJHtCQVNFX0lNQUdFfSBBUyBydW50aW1lCgpSVU4gYXBrIGFkZCAtLW5vLWNhY2hlIFwKICAgIGNhLWNlcnRpZmljYXRlcyB0emRhdGEgbGliZ2NjIGxpYnN0ZGMrKyBsaWJhdG9taWMKCkNPUFkgLS1mcm9tPWJ1aWxkZXIgL29wdC9ub2RlIC9vcHQvbm9kZQoKRU5WIFBBVEg9Ii9vcHQvbm9kZS9iaW46JHtQQVRIfSIKClJVTiB0ZXN0ICIkKG5vZGUgLS12ZXJzaW9uKSIgPSAidjI2LjEzLjEiICYmIFwKICAgIHRlc3QgIiQobnBtIC0tdmVyc2lvbikiID0gIjEyLjIuMyIgJiYgXAogICAgdGVzdCAiJChub2RlIC1wIHByb2Nlc3MuYXJjaCkiID0gImFybTY0IiAmJiBcCiAgICBub2RlIC1lICJyZXF1aXJlKCdjcnlwdG8nKTtyZXF1aXJlKCdmcycpO3JlcXVpcmUoJ3dvcmtlcl90aHJlYWRzJykiCgpDTUQgWyJub2RlIl0K' | base64 -d > context/Dockerfile
+          printf '%s  %s\n' 'de2a0b012b10eba99a31ac4da4dbbf7e9bf783e9be506ad3d3a3a38c5b4d3cb4' context/Dockerfile | sha256sum -c -
+          test "$(uname -m)" = aarch64
+
+      - name: Build native runtime
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          started=$(date +%s)
+          docker buildx build             --platform linux/arm64             --progress plain             --load             --tag native-runtime:verified             context
+          elapsed=$(($(date +%s)-started))
+          printf '%s\n' "$elapsed" > output/build-seconds.txt
+
+      - name: Validate runtime
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(docker image inspect native-runtime:verified --format '{{.Architecture}}')" = arm64
+          docker run --rm --network none --entrypoint cat native-runtime:verified /etc/alpine-release | grep -Fx 3.24.4
+          docker run --rm --network none native-runtime:verified node --version | grep -Fx v26.13.1
+          docker run --rm --network none native-runtime:verified npm --version | grep -Fx 12.2.3
+          docker run --rm --network none native-runtime:verified node -p process.arch | grep -Fx arm64
+          docker run --rm --network none native-runtime:verified ldd /opt/node/bin/node > output/linkage.txt
+          grep -i musl output/linkage.txt
+          if grep -F 'not found' output/linkage.txt; then exit 1; fi
+          docker image inspect native-runtime:verified --format '{{.Id}}' > output/image-id.txt
+          docker save native-runtime:verified | gzip -1 > output/runtime.tar.gz
+          cd output
+          sha256sum runtime.tar.gz linkage.txt image-id.txt build-seconds.txt > SHA256SUMS
+
+      - name: Upload verified runtime
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-57716c93e1a029d58799fd798ee2e627
+          path: output/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
