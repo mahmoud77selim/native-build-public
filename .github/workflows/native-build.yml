@@ -1,0 +1,47 @@
+name: Native ARM64 build
+run-name: native-${{ inputs.request_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        required: true
+        type: string
+      recipe:
+        required: true
+        type: choice
+        options:
+          - native-check
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - name: Native build
+        shell: bash
+        env:
+          RECIPE: ${{ inputs.recipe }}
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          test "$RECIPE" = native-check
+          mkdir -p output
+          docker run --rm --platform linux/arm64 \
+            -v "$PWD/output:/output" \
+            alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf sh -ec '
+              apk add --no-cache build-base
+              printf "#include <stdio.h>\\nint main(void){puts(\\"NATIVE_ARM64_OK\\");return 0;}\\n" > /tmp/check.c
+              cc -O2 /tmp/check.c -o /output/native-check
+              /output/native-check
+              chmod 755 /output/native-check
+            '
+          cd output
+          sha256sum native-check > SHA256SUMS
+      - name: Upload compiled output
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-${{ inputs.request_id }}
+          path: output/
+          retention-days: 1
+          if-no-files-found: error
