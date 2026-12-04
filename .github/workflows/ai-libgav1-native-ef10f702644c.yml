@@ -1,0 +1,32 @@
+name: Native build ai-libgav1-native-ef10f702644c
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Prepare recipe
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p /tmp/native-build
+          printf '%s' 'IyBzeW50YXg9ZG9ja2VyL2RvY2tlcmZpbGU6MQpGUk9NIGFscGluZTozLjI0LjRAc2hhMjU2OmY1OWFiZTY1NmI2OTJkOTAxZTE4NGJlMzQ0NWUwODQ3ODY2MDIxMDg1OTlkMmE1MWQyMjljMGY1YTQ4YzcxYmYgQVMgYnVpbGRlcgoKUlVOIGFwayBhZGQgLS1uby1jYWNoZSBcCiAgICBidWlsZC1iYXNlIGxpbnV4LWhlYWRlcnMgY21ha2UgbmluamEgXAogICAgcGtnY29uZiBjdXJsIGNhLWNlcnRpZmljYXRlcwoKV09SS0RJUiAvYnVpbGQKClJVTiBjdXJsIC0tZmFpbCAtLWxvY2F0aW9uIFwKICAgIGh0dHBzOi8vZGViLmRlYmlhbi5vcmcvZGViaWFuL3Bvb2wvbWFpbi9saWJnL2xpYmdhdjEvbGliZ2F2MV8wLjE5LjAub3JpZy50YXIueHogLW8gc291cmNlLnRhci54eiBcCiAgICAmJiBlY2hvICdkNzNmNDEzYjllNzFhZDM1NGM2ZjM4OTNhZTQ5MmY1ZDU4OTA3MmZiNzA2NDhiYzBlMThmMmM1MmExMGNmMmY4ICBzb3VyY2UudGFyLnh6JyBcCiAgICAgICAgfCBzaGEyNTZzdW0gLWMgLSBcCiAgICAmJiBta2RpciBzb3VyY2UgXAogICAgJiYgdGFyIC14SmYgc291cmNlLnRhci54eiBcCiAgICAgICAgLUMgc291cmNlIC0tc3RyaXAtY29tcG9uZW50cz0xCgpSVU4gY21ha2UgLVMgc291cmNlIC1CIGJ1aWxkIC1HIE5pbmphIFwKICAgIC1EQ01BS0VfQlVJTERfVFlQRT1SZWxlYXNlIFwKICAgIC1EQ01BS0VfSU5TVEFMTF9QUkVGSVg9L3VzciBcCiAgICAtRENNQUtFX0lOU1RBTExfTElCRElSPWxpYiBcCiAgICAtRENNQUtFX0NYWF9TVEFOREFSRD0xNyBcCiAgICAtREJVSUxEX1NIQVJFRF9MSUJTPU9OIFwKICAgIC1ETElCR0FWMV9FTkFCTEVfVEVTVFM9T0ZGIFwKICAgIC1ETElCR0FWMV9FTkFCTEVfRVhBTVBMRVM9T0ZGIFwKICAgIC1ETElCR0FWMV9USFJFQURQT09MX1VTRV9TVERfTVVURVg9MQoKUlVOIGNtYWtlIC0tYnVpbGQgYnVpbGQgLS1wYXJhbGxlbCA0IFwKICAgICYmIERFU1RESVI9L3N0YWdlIGNtYWtlIC0taW5zdGFsbCBidWlsZAoKUlVOIG1rZGlyIC1wIC9vdXQgXAogICAgJiYgdGFyIC1DIC9zdGFnZSAtY3pmIFwKICAgICAgICAvb3V0L2xpYmdhdjEtMC4xOS4wLWFybTY0LW11c2wudGFyLmd6IC4gXAogICAgJiYgYXBrIGluZm8gLXYgPiAvb3V0L0JVSUxEX1BBQ0tBR0VTLnR4dCBcCiAgICAmJiBjcCBidWlsZC9DTWFrZUNhY2hlLnR4dCAvb3V0L0NNQUtFX0NBQ0hFLnR4dCBcCiAgICAmJiBwcmludGYgJyVzXG4nIFwKICAgICAgICAnTElCR0FWMV9WRVJTSU9OPTAuMTkuMCcgXAogICAgICAgICdCVUlMRF9DT01QTEVURT0xJyBcCiAgICAgICAgJ1JVTlRJTUVfVkFMSURBVElPTl9QRU5ESU5HPTEnIFwKICAgICAgICA+IC9vdXQvQlVJTERfU1RBVFVTLnR4dCBcCiAgICAmJiBjZCAvb3V0IFwKICAgICYmIHNoYTI1NnN1bSAqLnRhci5neiBCVUlMRF9QQUNLQUdFUy50eHQgXAogICAgICAgIENNQUtFX0NBQ0hFLnR4dCBCVUlMRF9TVEFUVVMudHh0ID4gU0hBMjU2U1VNUwoKRlJPTSBzY3JhdGNoIEFTIGFydGlmYWN0CkNPUFkgLS1mcm9tPWJ1aWxkZXIgL291dC8gLwo=' | base64 -d > /tmp/native-build/Dockerfile
+          echo '5159db8b750f21d71eec7f44e3c7407fa8275f3a369a8ff10c3541dc716ff3ae  /tmp/native-build/Dockerfile' | sha256sum -c -
+      - name: Native build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          docker buildx build --platform linux/arm64 --target artifact --output type=local,dest=/tmp/native-output /tmp/native-build
+          cd /tmp/native-output
+          sha256sum -c SHA256SUMS
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ai-libgav1-native-ef10f702644c
+          path: /tmp/native-output/
+          if-no-files-found: error
+          retention-days: 1
