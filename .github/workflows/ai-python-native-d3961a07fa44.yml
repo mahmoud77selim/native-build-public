@@ -1,0 +1,33 @@
+name: Native Python d3961a07fa44
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Prepare public build recipe
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p /tmp/native-build
+          printf '%s' 'IyBTUlZOWCBQWVRIT04gTkFUSVZFIEJVSUxEIENPTlRSQUNUCiMgQXJjaGl0ZWN0dXJlOiBMaW51eCBBUk02NCBtdXNsLgojIFByZXNlcnZlIGV4YWN0IHByb2R1Y3Rpb24gcGFja2FnZSB2ZXJzaW9ucy4KIyBCdWlsZCBvbiBhcHByb3ZlZCByZW1vdGUgaW5mcmFzdHJ1Y3R1cmUgb25seS4KIyBObyBhdXRvbWF0aWMgbG9jYWwgY29tcGlsYXRpb24gb3IgcGFpZCBmYWxsYmFjay4KIyBQcmVzZXJ2ZSB2ZXJpZmllZCBhcnRpZmFjdHMgZm9yIHN1YnNlcXVlbnQgYnVpbGRzLgoKRlJPTSBweXRob25Ac2hhMjU2OjllZjFhNTk5Zjg2MzIzMWMzZDkxZTk0MTM4OWJmZGM0YTJkNjA3MDU1NzI0M2Q1NGRmMWE0ZTU3MDE1Yjk2MGUgQVMgYnVpbGRlcgoKUlVOIGFwayBhZGQgLS1uby1jYWNoZSBcCiAgICBidWlsZC1iYXNlIGxpbnV4LWhlYWRlcnMgZ2ZvcnRyYW4gXAogICAgb3BlbmJsYXMtZGV2IGxhcGFjay1kZXYgcGtnY29uZiBcCiAgICBsaWJmZmktZGV2IGN1cmwgY2EtY2VydGlmaWNhdGVzIGJpbnV0aWxzCgpFTlYgT1BFTkJMQVNfTlVNX1RIUkVBRFM9MSBcCiAgICBPTVBfTlVNX1RIUkVBRFM9MSBcCiAgICBDTUFLRV9CVUlMRF9QQVJBTExFTF9MRVZFTD00CgpXT1JLRElSIC9idWlsZAoKUlVOIG1rZGlyIC1wIC9zb3VyY2VzIC9vdXQKClJVTiBweXRob24gLW0gcGlwIGluc3RhbGwgLS1uby1jYWNoZS1kaXIgXAogICAgLS1vbmx5LWJpbmFyeT06YWxsOiBcCiAgICAnbnVtcHk9PTIuNS41JyBcCiAgICAnc2NpcHk9PTEuMTguMScgXAogICAgJ0N5dGhvbj49My4wLjEwLDw0JyBcCiAgICAnbWVzb24tcHl0aG9uPj0wLjE2LDwxJyBcCiAgICBtZXNvbiBuaW5qYSBzZXR1cHRvb2xzIHdoZWVsIHBhY2thZ2luZwoKUlVOIGN1cmwgLS1mYWlsIC0tbG9jYXRpb24gLS1yZXRyeSAzIFwKICAgICdodHRwczovL2ZpbGVzLnB5dGhvbmhvc3RlZC5vcmcvcGFja2FnZXMvZGYvZjMvOTA5OTNhYWI1MDRmYTJlMWYyOGZjYzA5YWExNmI2ZWE0ZjAwZTc1YTAzN2Q5MTM2ZTczNzg1NTgzM2UyL3B5dmlwcy0zLjIuMC50YXIuZ3onIFwKICAgIC1vICcvc291cmNlcy9weXZpcHMtMy4yLjAudGFyLmd6JyAmJiBcCiAgICBlY2hvICc1ZmE0N2NkY2U0ZTdmNDUwNzQ3YzExOGMxMmZkZTkxM2UwNzEwODUwYzYwMTVkOGVjNGY1YWY0OTAwMDNhMzQ3ICAvc291cmNlcy9weXZpcHMtMy4yLjAudGFyLmd6JyB8IHNoYTI1NnN1bSAtYyAtCgpSVU4gcHl0aG9uIC1tIHBpcCB3aGVlbCBcCiAgICAtLW5vLWRlcHMgXAogICAgLS1uby1idWlsZC1pc29sYXRpb24gXAogICAgLS1uby1jYWNoZS1kaXIgXAogICAgLS13aGVlbC1kaXIgL291dCBcCiAgICAnL3NvdXJjZXMvcHl2aXBzLTMuMi4wLnRhci5neicKClJVTiBjdXJsIC0tZmFpbCAtLWxvY2F0aW9uIC0tcmV0cnkgMyBcCiAgICAnaHR0cHM6Ly9maWxlcy5weXRob25ob3N0ZWQub3JnL3BhY2thZ2VzLzllL2E1LzRhZTNiM2EwNzU1ZjdiMzVhMjgwYWM5MGIyODgxN2QxZjM4MDMxODk3M2NmZjE0MDc1YWI0MWVmNTBkOS9zY2lraXRfbGVhcm4tMS42LjEudGFyLmd6JyBcCiAgICAtbyAnL3NvdXJjZXMvc2Npa2l0X2xlYXJuLTEuNi4xLnRhci5neicgJiYgXAogICAgZWNobyAnYjRmYzI1MjVlY2EyYzY5YTU5MjYwZjU4M2M1NmE3NTU3YzZjY2RmOGRlYWZkYmE2ZTA2MGY5NGMxYzU5NzM4ZSAgL3NvdXJjZXMvc2Npa2l0X2xlYXJuLTEuNi4xLnRhci5neicgfCBzaGEyNTZzdW0gLWMgLQoKUlVOIHB5dGhvbiAtbSBwaXAgd2hlZWwgXAogICAgLS1uby1kZXBzIFwKICAgIC0tbm8tYnVpbGQtaXNvbGF0aW9uIFwKICAgIC0tbm8tY2FjaGUtZGlyIFwKICAgIC0td2hlZWwtZGlyIC9vdXQgXAogICAgJy9zb3VyY2VzL3NjaWtpdF9sZWFybi0xLjYuMS50YXIuZ3onCgpSVU4gcHl0aG9uIC1tIHBpcCBmcmVlemUgPiAvb3V0L0JVSUxEX1JFUVVJUkVNRU5UUy50eHQgJiYgXAogICAgYXBrIGluZm8gLXZ2ID4gL291dC9CVUlMRF9QQUNLQUdFUy50eHQgJiYgXAogICAgcHl0aG9uIC0tdmVyc2lvbiA+IC9vdXQvUFlUSE9OX1ZFUlNJT04gJiYgXAogICAgY2QgL291dCAmJiBzaGEyNTZzdW0gKi53aGwgQlVJTERfUkVRVUlSRU1FTlRTLnR4dCBcCiAgICBCVUlMRF9QQUNLQUdFUy50eHQgUFlUSE9OX1ZFUlNJT04gPiBTSEEyNTZTVU1TCgpGUk9NIHNjcmF0Y2ggQVMgYXJ0aWZhY3QKQ09QWSAtLWZyb209YnVpbGRlciAvb3V0LyAvCg==' | base64 -d > /tmp/native-build/Dockerfile
+          echo '1ad692fde685c94c6e157d9c4646362516ff651a42fccdac9ac07291ebde23ee  /tmp/native-build/Dockerfile' | sha256sum -c -
+      - name: Build native wheels
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          docker buildx build --platform linux/arm64 --target artifact --output type=local,dest=/tmp/native-output /tmp/native-build
+          cd /tmp/native-output
+          sha256sum -c SHA256SUMS
+          ls -lh
+      - name: Upload verified artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ai-python-native-d3961a07fa44
+          path: /tmp/native-output/
+          if-no-files-found: error
+          retention-days: 1
