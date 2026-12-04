@@ -1,0 +1,32 @@
+name: Native build ai-hdf5-matio-szip-24d81d4c97be
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Prepare recipe
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p /tmp/native-build
+          curl --fail --location --retry 2             "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/24d81d4c97be/Dockerfile"             -o /tmp/native-build/Dockerfile
+          echo 'eec24627e270b71aa62e5accb3a9a6265359b95e88706f70b8c39bc8822e3681  /tmp/native-build/Dockerfile' | sha256sum -c -
+      - name: Native build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          docker buildx build --platform linux/arm64 --target artifact --output type=local,dest=/tmp/native-output /tmp/native-build
+          cd /tmp/native-output
+          sha256sum -c SHA256SUMS
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ai-hdf5-matio-szip-24d81d4c97be
+          path: /tmp/native-output/
+          if-no-files-found: error
+          retention-days: 1
