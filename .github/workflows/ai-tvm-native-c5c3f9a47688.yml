@@ -1,0 +1,33 @@
+name: Native build ai-tvm-native-c5c3f9a47688
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Prepare recipe
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p /tmp/native-build
+          curl --fail --location --retry 2             "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/c5c3f9a47688/Dockerfile"             -o /tmp/native-build/Dockerfile
+          echo '7f290a076547b7b75b008a48c3d7f1883b3560e61e3f5e18e1f084566b4b9969  /tmp/native-build/Dockerfile' | sha256sum -c -
+
+      - name: Native build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          docker buildx build --platform linux/arm64 --target artifact --output type=local,dest=/tmp/native-output /tmp/native-build
+          cd /tmp/native-output
+          sha256sum -c SHA256SUMS
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ai-tvm-native-c5c3f9a47688
+          path: /tmp/native-output/
+          if-no-files-found: error
+          retention-days: 1
