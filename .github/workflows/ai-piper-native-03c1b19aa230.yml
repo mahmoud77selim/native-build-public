@@ -1,0 +1,32 @@
+name: Native build ai-piper-native-03c1b19aa230
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Prepare recipe
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p /tmp/native-build
+          printf '%s' 'IyBzeW50YXg9ZG9ja2VyL2RvY2tlcmZpbGU6MQpGUk9NIHB5dGhvbkBzaGEyNTY6OWVmMWE1OTlmODYzMjMxYzNkOTFlOTQxMzg5YmZkYzRhMmQ2MDcwNTU3MjQzZDU0ZGYxYTRlNTcwMTViOTYwZSBBUyBidWlsZGVyCgpSVU4gYXBrIGFkZCAtLW5vLWNhY2hlIFwKICAgIGJ1aWxkLWJhc2UgbGludXgtaGVhZGVycyBjbWFrZSBuaW5qYSBcCiAgICBwa2djb25mIGN1cmwgY2EtY2VydGlmaWNhdGVzIGdpdCBcCiAgICBlc3BlYWstbmctZGV2IGJpbnV0aWxzCgpFTlYgQ01BS0VfQlVJTERfUEFSQUxMRUxfTEVWRUw9NApFTlYgUElQX0RJU0FCTEVfUElQX1ZFUlNJT05fQ0hFQ0s9MQoKV09SS0RJUiAvYnVpbGQKClJVTiBjdXJsIC0tZmFpbCAtLWxvY2F0aW9uIC0tcmV0cnkgMiBcCiAgICAnaHR0cHM6Ly9maWxlcy5weXRob25ob3N0ZWQub3JnL3BhY2thZ2VzLzAyL2NjLzk1YjE4YjU4ZDljMjM1ZDhlMGJjZWNlNzMyMWI3YTczNDc4NzNjMTRmOWZlYTJjNzM0YjMxZWYwNGZmMi9waXBlcl90dHMtMS44LjAudGFyLmd6JyAtbyBwaXBlcl90dHMtMS44LjAudGFyLmd6IFwKICAgICYmIGVjaG8gJzgzMDU4OGFkZWQzNDdkZjU3OWM5MWEzMjcwM2UwZmMyYTM2ODVkODRmMWUzNTMzYjE0ZjJkZTY5MTM1ZDQ5MDQgIHBpcGVyX3R0cy0xLjguMC50YXIuZ3onIHwgc2hhMjU2c3VtIC1jIC0KClJVTiBweXRob24gLW0gcGlwIHdoZWVsIFwKICAgIC0tbm8tZGVwcyBcCiAgICAtLW5vLWNhY2hlLWRpciBcCiAgICAtLXdoZWVsLWRpciAvb3V0IFwKICAgIC9idWlsZC9waXBlcl90dHMtMS44LjAudGFyLmd6CgpSVU4gcHl0aG9uIC1tIHBpcCBmcmVlemUgPiAvb3V0L0JVSUxEX1JFUVVJUkVNRU5UUy50eHQgXAogICAgJiYgYXBrIGluZm8gLXYgPiAvb3V0L0JVSUxEX1BBQ0tBR0VTLnR4dCBcCiAgICAmJiBweXRob24gLS12ZXJzaW9uID4gL291dC9QWVRIT05fVkVSU0lPTiBcCiAgICAmJiBjZCAvb3V0IFwKICAgICYmIHNoYTI1NnN1bSAqLndobCBCVUlMRF9SRVFVSVJFTUVOVFMudHh0IEJVSUxEX1BBQ0tBR0VTLnR4dCBQWVRIT05fVkVSU0lPTiA+IFNIQTI1NlNVTVMKCkZST00gc2NyYXRjaCBBUyBhcnRpZmFjdApDT1BZIC0tZnJvbT1idWlsZGVyIC9vdXQvIC8K' | base64 -d > /tmp/native-build/Dockerfile
+          echo 'f12aec8d5b45df28cd9750ea0af7ed5855c17570bfaed29fca547702ffba9fe0  /tmp/native-build/Dockerfile' | sha256sum -c -
+      - name: Native build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          docker buildx build --platform linux/arm64 --target artifact --output type=local,dest=/tmp/native-output /tmp/native-build
+          cd /tmp/native-output
+          sha256sum -c SHA256SUMS
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ai-piper-native-03c1b19aa230
+          path: /tmp/native-output/
+          if-no-files-found: error
+          retention-days: 1
