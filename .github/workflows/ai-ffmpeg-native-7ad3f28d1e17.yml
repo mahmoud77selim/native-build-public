@@ -1,0 +1,33 @@
+name: Native build ai-ffmpeg-native-7ad3f28d1e17
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Prepare recipe
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p /tmp/native-build
+          curl --fail --location --retry 2             "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/7ad3f28d1e17/Dockerfile"             -o /tmp/native-build/Dockerfile
+          echo 'fb732741875c917d5876d53f8ea637e7396837f1c46a9f65be96f4d7e04160c3  /tmp/native-build/Dockerfile' | sha256sum -c -
+
+      - name: Native build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          docker buildx build --platform linux/arm64 --target artifact --output type=local,dest=/tmp/native-output /tmp/native-build
+          cd /tmp/native-output
+          sha256sum -c SHA256SUMS
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ai-ffmpeg-native-7ad3f28d1e17
+          path: /tmp/native-output/
+          if-no-files-found: error
+          retention-days: 1
