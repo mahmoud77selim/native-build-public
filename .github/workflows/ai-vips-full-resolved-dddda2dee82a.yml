@@ -1,0 +1,47 @@
+name: Native build ai-vips-full-resolved-dddda2dee82a
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Prepare recipe
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p /tmp/native-build
+          curl --fail --location --retry 2             "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/dddda2dee82a/Dockerfile"             -o /tmp/native-build/Dockerfile
+          echo '7f1b9c115f672d755e4663393b58f17540bd0b8c7745e9fb0f7e4bd72d796ef8  /tmp/native-build/Dockerfile' | sha256sum -c -
+          mkdir -p /tmp/native-build/native-assets
+          curl --fail --location --retry 2 "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/dddda2dee82a/native-assets/48ebf42bfb09338c5de94af782c858dc64a0998e269564513d00a2b9aceaa3fc.tar.gz" -o "/tmp/native-build/native-assets/48ebf42bfb09338c5de94af782c858dc64a0998e269564513d00a2b9aceaa3fc.tar.gz"
+          echo '48ebf42bfb09338c5de94af782c858dc64a0998e269564513d00a2b9aceaa3fc  /tmp/native-build/native-assets/48ebf42bfb09338c5de94af782c858dc64a0998e269564513d00a2b9aceaa3fc.tar.gz' | sha256sum -c -
+          mkdir -p /tmp/native-build/native-assets
+          curl --fail --location --retry 2 "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/dddda2dee82a/native-assets/aeb6ed170efbcc56ae80691fad593fe72aadfed416dab0153fd04859429e7ea1.tar.gz" -o "/tmp/native-build/native-assets/aeb6ed170efbcc56ae80691fad593fe72aadfed416dab0153fd04859429e7ea1.tar.gz"
+          echo 'aeb6ed170efbcc56ae80691fad593fe72aadfed416dab0153fd04859429e7ea1  /tmp/native-build/native-assets/aeb6ed170efbcc56ae80691fad593fe72aadfed416dab0153fd04859429e7ea1.tar.gz' | sha256sum -c -
+          mkdir -p /tmp/native-build/native-assets
+          curl --fail --location --retry 2 "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/dddda2dee82a/native-assets/18fdc49def9fcdff5748919d234e5939e6403e32480268d4487feea49b0bc725.tar.gz" -o "/tmp/native-build/native-assets/18fdc49def9fcdff5748919d234e5939e6403e32480268d4487feea49b0bc725.tar.gz"
+          echo '18fdc49def9fcdff5748919d234e5939e6403e32480268d4487feea49b0bc725  /tmp/native-build/native-assets/18fdc49def9fcdff5748919d234e5939e6403e32480268d4487feea49b0bc725.tar.gz' | sha256sum -c -
+          mkdir -p /tmp/native-build/native-assets
+          curl --fail --location --retry 2 "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/dddda2dee82a/native-assets/7566c608448ed0d730cd1f6320e1f66789db4cacbf693a3a49b95ed9a757876d.tar.gz" -o "/tmp/native-build/native-assets/7566c608448ed0d730cd1f6320e1f66789db4cacbf693a3a49b95ed9a757876d.tar.gz"
+          echo '7566c608448ed0d730cd1f6320e1f66789db4cacbf693a3a49b95ed9a757876d  /tmp/native-build/native-assets/7566c608448ed0d730cd1f6320e1f66789db4cacbf693a3a49b95ed9a757876d.tar.gz' | sha256sum -c -
+          mkdir -p /tmp/native-build/native-assets
+          curl --fail --location --retry 2 "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/dddda2dee82a/native-assets/4e8b7f9c8ecb5ddde5fb249019bb61b953c086874ba9e977af8baad013088321.tar.gz" -o "/tmp/native-build/native-assets/4e8b7f9c8ecb5ddde5fb249019bb61b953c086874ba9e977af8baad013088321.tar.gz"
+          echo '4e8b7f9c8ecb5ddde5fb249019bb61b953c086874ba9e977af8baad013088321  /tmp/native-build/native-assets/4e8b7f9c8ecb5ddde5fb249019bb61b953c086874ba9e977af8baad013088321.tar.gz' | sha256sum -c -
+      - name: Native build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          docker buildx build --platform linux/arm64 --target artifact --output type=local,dest=/tmp/native-output /tmp/native-build
+          cd /tmp/native-output
+          sha256sum -c SHA256SUMS
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ai-vips-full-resolved-dddda2dee82a
+          path: /tmp/native-output/
+          if-no-files-found: error
+          retention-days: 1
