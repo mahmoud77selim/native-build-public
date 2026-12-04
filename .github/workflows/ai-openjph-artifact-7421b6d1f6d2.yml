@@ -1,0 +1,32 @@
+name: Native build ai-openjph-artifact-7421b6d1f6d2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Prepare recipe
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p /tmp/native-build
+          printf '%s' 'IyBzeW50YXg9ZG9ja2VyL2RvY2tlcmZpbGU6MQpGUk9NIGFscGluZTozLjI0LjRAc2hhMjU2OmY1OWFiZTY1NmI2OTJkOTAxZTE4NGJlMzQ0NWUwODQ3ODY2MDIxMDg1OTlkMmE1MWQyMjljMGY1YTQ4YzcxYmYgQVMgYnVpbGRlcgoKUlVOIGFwayBhZGQgLS1uby1jYWNoZSBcCiAgICBidWlsZC1iYXNlIGxpbnV4LWhlYWRlcnMgY21ha2UgbmluamEgXAogICAgcGtnY29uZiBjdXJsIGNhLWNlcnRpZmljYXRlcyBiaW51dGlscwoKV09SS0RJUiAvYnVpbGQKClJVTiBjdXJsIC0tZmFpbCAtLWxvY2F0aW9uIC0tcmV0cnkgMiBcCiAgICAnaHR0cHM6Ly9jb2RlbG9hZC5naXRodWIuY29tL2FvdXM3Mi9PcGVuSlBIL3Rhci5nei9yZWZzL3RhZ3MvMC4yMS4yJyAtbyBzb3VyY2UudGFyLmd6IFwKICAgICYmIGVjaG8gJzVjMjVmNWZlODIwY2NiNGZlZTNiN2EwZDMyNDZiZjgzNjUwOGUzMTM3MDhmMGI1N2YzNjU0ZGJlOGIwYzRhMDEgIHNvdXJjZS50YXIuZ3onIHwgc2hhMjU2c3VtIC1jIC0gXAogICAgJiYgbWtkaXIgc291cmNlIFwKICAgICYmIHRhciAteHpmIHNvdXJjZS50YXIuZ3ogLUMgc291cmNlIC0tc3RyaXAtY29tcG9uZW50cz0xCgpSVU4gY21ha2UgLVMgc291cmNlIC1CIGJ1aWxkIC1HIE5pbmphIFwKICAgIC1EQ01BS0VfQlVJTERfVFlQRT1SZWxlYXNlIFwKICAgIC1EQ01BS0VfSU5TVEFMTF9QUkVGSVg9L3VzciBcCiAgICAtRENNQUtFX0lOU1RBTExfTElCRElSPWxpYiBcCiAgICAtREJVSUxEX1NIQVJFRF9MSUJTPU9OIFwKICAgIC1ET0pQSF9JTlNUQUxMPU9OIFwKICAgIC1ET0pQSF9CVUlMRF9FWEVDVVRBQkxFUz1PRkYgXAogICAgLURPSlBIX0JVSUxEX1RFU1RTPU9GRiBcCiAgICAtRE9KUEhfRU5BQkxFX1RJRkZfU1VQUE9SVD1PRkYKClJVTiBjbWFrZSAtLWJ1aWxkIGJ1aWxkIC0tcGFyYWxsZWwgNCBcCiAgICAmJiBERVNURElSPS9zdGFnZSBjbWFrZSAtLWluc3RhbGwgYnVpbGQKCgpSVU4gbWtkaXIgLXAgL291dCBcCiAgICAmJiB0YXIgLUMgL3N0YWdlIC1jemYgXAogICAgL291dC9vcGVuanBoLTAuMjEuMi1hcm02NC1tdXNsLnRhci5neiAuIFwKICAgICYmIGFwayBpbmZvIC12ID4gL291dC9CVUlMRF9QQUNLQUdFUy50eHQgXAogICAgJiYgcHJpbnRmICclc1xuJyBcCiAgICAgICAgJ09QRU5KUEhfVkVSU0lPTj0wLjIxLjInIFwKICAgICAgICAnQlVJTERfQ09NUExFVEU9MScgXAogICAgICAgICdSVU5USU1FX1ZBTElEQVRJT05fUEVORElORz0xJyBcCiAgICAgICAgJ1BST0RVQ1RJT05fQVBQUk9WRUQ9MCcgXAogICAgICAgID4gL291dC9CVUlMRF9TVEFUVVMudHh0IFwKICAgICYmIGNkIC9vdXQgXAogICAgJiYgc2hhMjU2c3VtICoudGFyLmd6IEJVSUxEX1BBQ0tBR0VTLnR4dCBCVUlMRF9TVEFUVVMudHh0IFwKICAgICAgICA+IFNIQTI1NlNVTVMKCkZST00gc2NyYXRjaCBBUyBhcnRpZmFjdApDT1BZIC0tZnJvbT1idWlsZGVyIC9vdXQvIC8K' | base64 -d > /tmp/native-build/Dockerfile
+          echo '48e483af4575128f9e80dbc129f691d1400e6d267a5c6256404e542e3ec6cf7e  /tmp/native-build/Dockerfile' | sha256sum -c -
+      - name: Native build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          docker buildx build --platform linux/arm64 --target artifact --output type=local,dest=/tmp/native-output /tmp/native-build
+          cd /tmp/native-output
+          sha256sum -c SHA256SUMS
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ai-openjph-artifact-7421b6d1f6d2
+          path: /tmp/native-output/
+          if-no-files-found: error
+          retention-days: 1
