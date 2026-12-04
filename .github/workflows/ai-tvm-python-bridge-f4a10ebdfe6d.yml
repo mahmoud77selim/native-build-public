@@ -1,0 +1,35 @@
+name: Native build ai-tvm-python-bridge-f4a10ebdfe6d
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Prepare recipe
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p /tmp/native-build
+          curl --fail --location --retry 2             "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/f4a10ebdfe6d/Dockerfile"             -o /tmp/native-build/Dockerfile
+          echo '3ddd7575aba3960e965a28eaa9b46571c54f4b2710f5e16dbb058a4b98990b0a  /tmp/native-build/Dockerfile' | sha256sum -c -
+          mkdir -p /tmp/native-build/native-assets
+          curl --fail --location --retry 2 "https://raw.githubusercontent.com/mahmoud77selim/native-build-public/${{ github.sha }}/native-context/f4a10ebdfe6d/native-assets/eabe2c8caca8a9ce5112eb000827ff346bd8bb0b4964f1bb69e9dd37513cd7da.tar.gz" -o "/tmp/native-build/native-assets/eabe2c8caca8a9ce5112eb000827ff346bd8bb0b4964f1bb69e9dd37513cd7da.tar.gz"
+          echo 'eabe2c8caca8a9ce5112eb000827ff346bd8bb0b4964f1bb69e9dd37513cd7da  /tmp/native-build/native-assets/eabe2c8caca8a9ce5112eb000827ff346bd8bb0b4964f1bb69e9dd37513cd7da.tar.gz' | sha256sum -c -
+      - name: Native build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(uname -m)" = aarch64
+          docker buildx build --platform linux/arm64 --target artifact --output type=local,dest=/tmp/native-output /tmp/native-build
+          cd /tmp/native-output
+          sha256sum -c SHA256SUMS
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ai-tvm-python-bridge-f4a10ebdfe6d
+          path: /tmp/native-output/
+          if-no-files-found: error
+          retention-days: 1
