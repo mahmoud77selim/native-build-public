@@ -1,0 +1,164 @@
+name: SRVNX dependency access - ai-tvm-model-compatibility
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Verify immutable dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRVNX_DEPENDENCIES: '{"ai-onnx-frontend-native":{"files":{"APK-PACKAGES.txt":{"sha256":"ae35945da5398540fa4cbe4a01ecde53869f03fc3e59bd1c08d83095d3d47e92","size":2757},"NATIVE-DEPENDENCIES.json":{"sha256":"08bb2ecf666a14b50d1f8ff34a76d3125f20e3b2624644d0807058ddf2021570","size":693},"NATIVE-RUNTIME-PACKAGES.lock":{"sha256":"0bc947e1b2004c5833625174941375c5b2f52fa347d6a19a05ff369e2c754b7a","size":2066},"NATIVE-SONAMES.lock":{"sha256":"6e59aa873f538f58e460be2904ca26d273cf4120fe816211fbddf1c963048b1f","size":41},"RUNTIME-PACKAGES.txt":{"sha256":"eaaa864732b8039156762e6fb176319dfca2ca6a77b35c6bf71fb49831159460","size":336},"VALIDATION.txt":{"sha256":"a11be41d1399b686dddef633a7aeadb07539c2ca3ec98c5412553dddff617d0b","size":388},"ml_dtypes-0.7.0-cp313-cp313-linux_aarch64.whl":{"sha256":"9e4f0a6f14fcf92417a4bc4806b2cf993713674716de180952ca8b38d803c30d","size":448549},"onnx-1.23.2-cp312-abi3-linux_aarch64.whl":{"sha256":"36bd36ede6e09190427fa2d129fa19c54dd21361935c62b966723ec59aa73d4e","size":7850449}},"ready":true,"rebuild_allowed":false,"reference":"ghcr.io/mahmoud77selim/srvnx-artifact-ai-onnx-frontend-native@sha256:8f9d71aba6cd558cf0888058d4dc9e43b7d256e399b84d53713eaf449c9db79c"},"ai-tvm-native":{"files":{"CMakeCache.txt":{"sha256":"bf529e5ed84845ccc52f2abc6d3036de386e2ad9d2c9c2b3951368dafbc1e758","size":23094},"FFI_COMMIT":{"sha256":"4fca64d7e2a17e9d5fca9b6a36e28508923d95e6a2a6c54a989db1436d8eab32","size":41},"TVM_COMMIT":{"sha256":"d815502f4b40168704a29fe991fffcea1b5145e347a66006300546306e74f1fa","size":41},"VALIDATION.txt":{"sha256":"85656048fd599de1710a3f93eb878402d1dbfd2cdac918785aa3569fc6f3f52d","size":105},"tvm-compiler-0.27.0.post1-arm64-musl.tar.gz":{"sha256":"5cabe4425a2facd8ac12394a744711b3a791d2ad54e86ed66eb90184f84b395c","size":30839373},"tvm-runtime-0.27.0.post1-arm64-musl.tar.gz":{"sha256":"a4eb3efde5c244ff344d0d74ce901bcef7cb7d397b017803ee6eec712c03fd36","size":2843849}},"ready":true,"rebuild_allowed":false,"reference":"ghcr.io/mahmoud77selim/srvnx-artifact-ai-tvm-native@sha256:5e44049215a8723f6dada43865734576e50e93abba9b610949647310f061a50e"},"ai-tvm-python-bridge":{"files":{"REQUIRED_FFI_SHA256":{"sha256":"1a20d66531c6ad3fa1007b39d179057da956dc74a331bc13de0914a9ecc55e9d","size":65},"VALIDATION.txt":{"sha256":"b5eee2198916f2f68eae63e7639682e6909cef6ecf8b1a3cee8133827b3666a8","size":134},"tvm-python-bridge-cp313-arm64-musl.tar.gz":{"sha256":"f470485194d0a658f1f980289ba3d15326f2577535d146995a16b09f9c362aa7","size":1380004}},"ready":true,"rebuild_allowed":false,"reference":"ghcr.io/mahmoud77selim/srvnx-artifact-ai-tvm-python-bridge@sha256:fe8c1b1550a97361d197ca075343689c7082334b9501405834d7cabb3b5ef87f"}}'
+        shell: bash
+        run: |
+          
+          set -Eeuo pipefail
+          
+          test "$(uname -m)" = aarch64
+          
+          work="$(mktemp -d)"
+          chmod 700 "$work"
+          
+          trap 'rm -rf -- "$work"' EXIT
+          
+          version=1.4.0
+          base="https://github.com/oras-project/oras/releases/download/v${version}"
+          
+          archive="oras_${version}_linux_arm64.tar.gz"
+          checksums="oras_${version}_checksums.txt"
+          
+          curl -fsSL --proto '=https' --proto-redir '=https' \
+              "$base/$checksums" -o "$work/$checksums"
+          
+          printf '%s  %s\n' \
+              '64a3d1beff798f350115543f35316d80c8ec47d7a69bf3edda49fd5018849fe3' \
+              "$work/$checksums" | sha256sum -c -
+          
+          expected="$(awk -v file="$archive" \
+              '$2 == file || $2 == "*"file {print $1}' \
+              "$work/$checksums")"
+          
+          [[ "$expected" =~ ^[a-f0-9]{64}$ ]]
+          
+          curl -fsSL --proto '=https' --proto-redir '=https' \
+              "$base/$archive" -o "$work/$archive"
+          
+          printf '%s  %s\n' \
+              "$expected" "$work/$archive" | sha256sum -c -
+          
+          tar -xzf "$work/$archive" -C "$work" oras
+          
+          chmod 700 "$work/oras"
+          
+          export SRVNX_ORAS="$work/oras"
+          export SRVNX_AUTH="$work/auth.json"
+          
+          printf '%s\n' "$GH_TOKEN" | "$SRVNX_ORAS" login \
+              ghcr.io \
+              --username "$GITHUB_ACTOR" \
+              --password-stdin \
+              --registry-config "$SRVNX_AUTH"
+          
+          chmod 600 "$SRVNX_AUTH"
+          
+          unset GH_TOKEN
+          
+          python3 - <<'PYTHON'
+          
+          import hashlib
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+          
+          dependencies = json.loads(
+              os.environ["SRVNX_DEPENDENCIES"]
+          )
+          
+          oras = os.environ["SRVNX_ORAS"]
+          auth = os.environ["SRVNX_AUTH"]
+          
+          for name, dependency in dependencies.items():
+              reference = dependency["reference"]
+          
+              raw = subprocess.check_output([
+                  oras,
+                  "manifest", "fetch",
+                  "--output", "-",
+                  "--registry-config", auth,
+                  reference
+              ])
+          
+              assert hashlib.sha256(raw).hexdigest() == (
+                  reference.rsplit(":", 1)[1]
+              )
+          
+              manifest = json.loads(raw)
+          
+              actual = {}
+          
+              for layer in manifest["layers"]:
+                  filename = layer["annotations"][
+                      "org.opencontainers.image.title"
+                  ]
+          
+                  assert filename not in actual
+          
+                  actual[filename] = {
+                      "sha256": layer["digest"].removeprefix(
+                          "sha256:"
+                      ),
+                      "size": layer["size"]
+                  }
+          
+              assert actual == dependency["files"]
+          
+              repository = reference.split("@", 1)[0]
+          
+              for filename, item in actual.items():
+                  digest = hashlib.sha256()
+                  size = 0
+          
+                  process = subprocess.Popen([
+                      oras,
+                      "blob", "fetch",
+                      "--output", "-",
+                      "--registry-config", auth,
+                      repository + "@sha256:" + item["sha256"]
+                  ], stdout=subprocess.PIPE)
+          
+                  try:
+                      while True:
+                          chunk = process.stdout.read(1024 * 1024)
+          
+                          if not chunk:
+                              break
+          
+                          size += len(chunk)
+                          assert size <= item["size"]
+          
+                          digest.update(chunk)
+          
+                      assert process.wait(timeout=60) == 0
+          
+                  finally:
+                      if process.poll() is None:
+                          process.kill()
+                          process.wait()
+          
+                      process.stdout.close()
+          
+                  assert size == item["size"]
+                  assert digest.hexdigest() == item["sha256"]
+          
+                  print("CLOUD_BLOB_PASS=" + filename, flush=True)
+          
+              print("CLOUD_DEPENDENCY_PASS=" + name, flush=True)
+          
+          print("REMOTE_RUNNER_ACCESS_PASS=1", flush=True)
+          
+          PYTHON
